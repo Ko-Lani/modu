@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>모두가 AI</title><meta name="robots" content="noindex"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font-family:'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo','Segoe UI','Noto Sans KR',sans-serif;background:#ffe9b8;color:#1a1b1e;display:grid;place-items:center;text-align:center;padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));letter-spacing:-.03em}
+main{width:100%;max-width:360px}img{width:132px;height:132px;border-radius:32px;box-shadow:0 14px 34px #7a4d0030}
+h1{font-size:25px;line-height:1.3;margin:26px 0 8px;font-weight:800;word-break:keep-all}p{margin:0;font-size:15.5px;line-height:1.55;color:#6b5526;word-break:keep-all;text-wrap:balance}
+#a{display:none;margin:24px auto 0;padding:15px 30px;border-radius:18px;background:#1a1b1e;color:#fff;font-weight:700;font-size:16px;text-decoration:none}.go #a,.side #a,.shut #a,.up #a{display:inline-block}
+.off img{filter:saturate(.35)}
+#l{display:inline-flex;gap:4px;margin-top:30px;padding:4px;border-radius:17px;background:#fff8e6}button{font:inherit;font-size:14.5px;font-weight:700;color:#6b5526;background:none;border:0;border-radius:13px;padding:9px 17px;cursor:pointer;letter-spacing:-.02em}button[aria-pressed=true]{background:#1a1b1e;color:#fff}
+.ask #l{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0;background:none;margin-top:26px}.ask button{font-size:17px;padding:18px 10px;border-radius:20px;background:#1a1b1e;color:#fff;transition:scale .15s}.ask button:active{scale:.97}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #b86e00;outline-offset:3px}
+details{display:none;margin:20px auto 0;font-size:14.5px;color:#6b5526}.shut details{display:block}summary{cursor:pointer;font-weight:700;list-style:none;padding:8px}summary::-webkit-details-marker{display:none}
+ol{margin:8px 0 0;padding:16px 18px;border-radius:18px;background:#fff8e6;text-align:left;list-style:none;counter-reset:n;display:grid;gap:11px}li{counter-increment:n;display:grid;grid-template-columns:22px 1fr;gap:9px;line-height:1.45;word-break:keep-all}li::before{content:counter(n);width:22px;height:22px;border-radius:8px;background:#1a1b1e;color:#fff;font-weight:700;font-size:12.5px;display:grid;place-items:center}
+#k{display:none;margin:12px auto 0;background:#fff8e6}.shut #k,.off #k{display:inline-block}
+#c{display:none;margin:22px 0 0;padding:6px 18px;border-radius:20px;background:#fff8e6;text-align:left;list-style:none}.check #c{display:block}.check img{width:84px;height:84px;border-radius:22px}.check h1{margin-top:18px}
+#c li{display:grid;grid-template-columns:1fr auto;gap:10px;padding:12px 0;font-size:15.5px;font-weight:600}#c li+li{border-top:1px solid #f0e2bd}#c li::before{content:none}#c b{font-weight:800;color:#a5864a}#c .y{color:#12804a}#c .n{color:#c8321f}
+@media (prefers-reduced-motion:no-preference){.wait img,.turn img,.go img,.side img{animation:hop .7s infinite alternate cubic-bezier(.4,0,.3,1)}@keyframes hop{to{transform:translateY(-12px)}}}
+</style></head><body><main id="m" class="ask"><img src="icon.png" alt=""><h1 id="t">모두가 AI</h1><p id="s">어떤 말로 볼까요?<br>Pick your language</p><a id="a"></a><details id="h"><summary id="hs"></summary><ol id="hl"></ol></details><div><button id="k"></button></div><ul id="c"></ul><div><div id="l"><button data-l="ko" lang="ko">한국어</button><button data-l="en" lang="en">English</button></div></div></main>
+<script>
+// 지금 살아 있는 주소를 읽어서 넘겨준다. 초대 링크(?room=…)는 그대로 붙여 보낸다.
+// 처음 온 사람은 말부터 고른다. 고른 말은 이 기기에 적어 두고 앱에도 알려 준다(lang: 방금 고름, hl: 전에 고름).
+// 정문(trycloudflare.com)을 막아 둔 인터넷이면 옆문(deploy/side.js)으로 알아서 돌아간다. 한 번 옆문으로 들어간 기기는 로그인이 거기 있으니 다음에도 옆문부터 두드린다.
+// 여기서 못 닿아도 바깥의 주소록(DNS)에는 있으면, 서버가 아니라 이 자리의 인터넷이 길을 막고 있는 것이다.
+const SIDE = 'https://modu.lively-may.workers.dev'
+const $ = i => document.getElementById(i), T = {
+  ko: { wait: ['문 여는 중', '잠깐이면 돼요'], go: ['다 왔어요', '안 넘어가면 버튼을 눌러 주세요'], turn: ['옆문으로 돌아가는 중', '이 인터넷이 정문을 막아 둬서요. 거의 다 왔어요'], side: ['옆문이 열렸어요', '안 넘어가면 버튼을 눌러 주세요'], off: ['잠깐 자리를 비웠어요', '돌아오면 이 화면이 알아서 열려요'], shut: ['여기서는 문이 안 보여요', '저희는 열려 있어요! 이 인터넷이 길을 막고 있나 봐요. 버튼으로 바로 들어와 보세요'], in: '들어가기', still: '그래도 안 열려요', k: '뭐가 막혔는지 검사하기', check: ['길을 살피는 중', '10초쯤 걸려요'], done: ['검사 끝!', '이 화면을 사진으로 찍어서 고라니에게 보내 주세요'], open: '열림', no: '거절', mute: '대답 없음', ways: ['정문', '정문 이웃집', '같은 동네', '동네 뒷골목', '옆문', '다른 길', '주소록'],
+    help: ['학교나 회사 인터넷은 막아 두기도 해요. 휴대폰 핫스팟으로 바꿔 보세요', '크롬이라면 설정(Settings)에서 개인 정보 보호 및 보안(Privacy and security), 보안(Security)을 차례로 눌러요. 아래로 내려가 보안 DNS 사용(Use secure DNS)을 켜고 Cloudflare를 고르면 돼요', '바꾼 다음 이 화면에서 버튼을 다시 눌러 주세요'] },
+  en: { wait: ['Opening the door', 'One moment'], go: ['Here we go', 'If nothing happens, tap the button'], turn: ['Taking the side door', 'This network blocks the front door. Almost there'], side: ['The side door is open', 'If nothing happens, tap the button'], off: ['We’ll be right back', 'This page opens by itself when we’re back'], shut: ['This network hides our door', 'We’re open! The internet here seems to block the way. Try the button'], in: 'Come in', still: 'Still not opening', k: 'Check what is blocked', check: ['Checking the way', 'About 10 seconds'], done: ['All checked!', 'Take a screenshot and send it to the friend who invited you'], open: 'Open', no: 'Refused', mute: 'No answer', ways: ['Front door', 'Front door neighbor', 'Same street', 'Back alley', 'Side door', 'Another way', 'Address book'],
+    help: ['School and office networks sometimes block us. Try your phone’s hotspot', 'In Chrome, open Settings, Privacy and security, then Security. Scroll down, turn on “Use secure DNS” and pick Cloudflare', 'Then come back here and tap the button again'] } }
+const store = (v, k = 'lang') => { try { return v ? localStorage.setItem(k, v) : localStorage.getItem(k) } catch { return null } }
+let lang = store(), fresh = false, state = 'wait', live = ''
+const link = () => { const q = new URLSearchParams(location.search); if (lang) q.set(fresh ? 'lang' : 'hl', lang); return live + '/?' + q + (location.hash === '#check' ? '' : location.hash) }
+function show(s) {
+  state = s; if (!lang) return
+  const t = T[lang]; document.documentElement.lang = lang; $('m').className = s + (s === 'check' && [way[0], way[4]].some(w => w.r === 'open') ? ' up' : '');[$('t').textContent, $('s').textContent] = t[s === 'check' && way.every(w => w.r) ? 'done' : s]; $('k').textContent = t.k; $('c').replaceChildren(...way.map((w, i) => { const li = document.createElement('li'), b = document.createElement('b'); li.textContent = t.ways[i]; b.className = w.r === 'open' ? 'y' : w.r ? 'n' : ''; b.textContent = w.r ? t[w.r] + (w.r === 'mute' ? '' : ` ${(w.ms / 1000).toFixed(1)}`) : '…'; li.append(b); return li })); $('a').textContent = t.in; $('hs').textContent = t.still; $('hl').replaceChildren(...t.help.map(x => { const li = document.createElement('li'), e = document.createElement('span'); e.textContent = x; li.append(e); return li }))
+  for (const b of document.querySelectorAll('[data-l]')) b.setAttribute('aria-pressed', b.dataset.l === lang)
+  if (s === 'check') live = way[0].r === 'open' ? front : way[4].r === 'open' ? SIDE : ''; if (live) $('a').href = link(); if (s === 'go' || s === 'side') { store(s, 'way'); location.replace(link()) }
+}
+for (const b of document.querySelectorAll('[data-l]')) b.onclick = () => { lang = b.dataset.l; fresh = true; store(lang); show(state) }
+$('k').onclick = () => { location.hash = 'check'; look() }
+const read = async u => { const r = await fetch(u, { cache: 'no-store', headers: { Accept: 'application/vnd.github.raw+json' } }); if (!r.ok) throw 0; const { url } = await r.json(); if (!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(url)) throw 0; return url }
+const alive = async u => { const c = new AbortController(), k = setTimeout(() => c.abort(), 7000); try { await fetch(u + '/api/health', { mode: 'no-cors', cache: 'no-store', signal: c.signal }); return true } catch { return false } finally { clearTimeout(k) } }
+// 옆문은 안에 서버까지 이어져야 열린 것이다. 진짜 그림이 오는지로 확인한다
+const open = () => new Promise(ok => { const i = new Image(), k = setTimeout(() => ok(false), 7000); i.onload = () => { clearTimeout(k); ok(true) }; i.onerror = () => { clearTimeout(k); ok(false) }; i.referrerPolicy = 'no-referrer'; i.src = SIDE + '/icon-192.png?' + Date.now() }), rest = ms => new Promise(ok => setTimeout(ok, ms))
+/** 정문이 되면 정문, 5초 안에 대답이 없거나 거절하면 옆문. 느린 인터넷일 수도 있으니 정문으로 다니던 기기는 조금 더 기다린다 */
+async function pick(url) {
+  const was = store(0, 'way'); if (was === 'side' && await open()) return 'side'
+  let up = null; const main = alive(url).then(v => up = v), side = Promise.race([rest(2500), main.then(v => v ? new Promise(() => {}) : 0)]).then(open)
+  if (await Promise.race([main, rest(was === 'go' ? 6900 : 5000)])) return 'go'
+  if (state === 'wait') show('turn'); if (await Promise.race([side, main.then(v => v || side)]) && !up) return 'side'
+  return await main ? 'go' : ''
+}
+const listed = async u => { for (const d of ['https://cloudflare-dns.com/dns-query', 'https://dns.google/resolve']) { const j = await fetch(d + '?type=A&name=' + u.slice(8), { cache: 'no-store', headers: { Accept: 'application/dns-json' } }).then(r => r.json()).catch(() => null); if (j) return j.Status === 0 && !!(j.Answer || []).length } return false }
+// 자가진단: 이 자리에서 어디까지 닿는지 본다. 받은 내용은 읽지 않고 닿는지와 걸린 시간만 잰다
+let way = [], front = ''
+const reach = async w => { const c = new AbortController(), at = performance.now(), k = setTimeout(() => c.abort(), 10000); try { await (w.u === SIDE ? open().then(v => v || Promise.reject()) : fetch(w.u, { mode: 'no-cors', cache: 'no-store', referrerPolicy: 'no-referrer', signal: c.signal })); w.ms = performance.now() - at; w.r = 'open' } catch { w.ms = performance.now() - at; w.r = w.ms > 6900 ? 'mute' : 'no' } clearTimeout(k); show('check') }
+async function look() {
+  if (state === 'check' && way.some(w => !w.r)) return
+  way = ['', 'https://trycloudflare.com/', 'https://www.cloudflare.com/cdn-cgi/trace', 'https://www.cloudflare.com:8443/cdn-cgi/trace', SIDE, 'https://ngrok-free.app/', 'https://cloudflare-dns.com/dns-query?name=trycloudflare.com&type=A&ct=application/dns-json'].map(u => ({ u })); show('check')
+  const at = await read('https://api.github.com/repos/Ko-Lani/modu/contents/now.json').catch(() => read('now.json?' + Date.now())).catch(() => ''); front = at; way[0].u = (at || 'https://trycloudflare.com') + '/api/health'
+  way.forEach(reach)
+}
+async function go() {
+  if (state === 'check') return
+  const seen = new Set()
+  for (const u of ['https://api.github.com/repos/Ko-Lani/modu/contents/now.json', 'now.json?' + Date.now()]) {
+    const url = await read(u).catch(() => ''); if (!url || seen.has(url)) continue; seen.add(url)
+    const how = await pick(url); if (state === 'check') return; if (how) { live = how === 'side' ? SIDE : url; return show(how) }
+  }
+  if (!seen.size && await open()) { if (state === 'check') return; live = SIDE; return show('side') }
+  for (const url of seen) if (await listed(url)) { if (state === 'check') return; live = url; show('shut'); return setTimeout(go, 20000) }
+  if (state === 'check') return; live = ''; show('off'); setTimeout(go, 20000)
+}
+if (location.hash === '#check') { lang ??= /^ko/i.test(navigator.language) ? 'ko' : 'en'; look() } else { show('wait'); go() }
+</script></body></html>
